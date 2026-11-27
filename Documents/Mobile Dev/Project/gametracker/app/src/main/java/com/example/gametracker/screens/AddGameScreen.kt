@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.gametracker.model.Game
 
 @Composable
 fun AddGameScreen(
@@ -63,7 +64,7 @@ internal fun GameEditorForm(
     ) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
-    initialGame: HomeGame? = null,
+    initialGame: Game? = null,
 ) {
     var title by rememberSaveable(initialGame?.id) {
         mutableStateOf(initialGame?.title.orEmpty())

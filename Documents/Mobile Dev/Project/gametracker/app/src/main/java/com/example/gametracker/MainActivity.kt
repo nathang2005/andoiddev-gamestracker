@@ -10,10 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,23 +24,36 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.gametracker.screens.AddGameScreen
 import com.example.gametracker.screens.DeleteGameScreen
 import com.example.gametracker.screens.EditGameScreen
 import com.example.gametracker.screens.FavouritesScreen
 import com.example.gametracker.screens.GamesListScreen
-import com.example.gametracker.screens.HomeGame
 import com.example.gametracker.screens.HomeScreen
+import com.example.gametracker.data.GameDatabase
+import com.example.gametracker.data.GameRepository
+import com.example.gametracker.data.GameViewModel
+import com.example.gametracker.data.GameViewModelFactory
+import com.example.gametracker.model.Game
 import com.example.gametracker.ui.theme.GametrackerTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val gameRepository = GameRepository(
+            GameDatabase.getInstance(applicationContext).gameDao(),
+        )
+        val gameViewModel = ViewModelProvider(
+            this,
+            GameViewModelFactory(gameRepository),
+        )[GameViewModel::class.java]
+
         setContent {
             GametrackerTheme {
-                GameTrackerApp()
+                GameTrackerApp(gameViewModel)
             }
         }
     }
@@ -59,27 +75,27 @@ private enum class AppScreen {
     DELETE_GAME,
 }
 
-@PreviewScreenSizes
 @Composable
-fun GameTrackerApp() {
+fun GameTrackerApp(viewModel: GameViewModel) {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
     var currentScreen by rememberSaveable { mutableStateOf(AppScreen.BROWSING) }
     var deleteReturnDestination by rememberSaveable { mutableStateOf(AppDestination.GAMES) }
     var selectedGameId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var nextGameId by rememberSaveable { mutableStateOf(1L) }
-    var games by remember { mutableStateOf(emptyList<HomeGame>()) }
-    var gameForDetails by remember { mutableStateOf<HomeGame?>(null) }
+    var gameForDetails by remember { mutableStateOf<Game?>(null) }
+    val games by viewModel.games.collectAsStateWithLifecycle()
+    val favouriteGames by viewModel.favouriteGames.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    fun updateGame(updatedGame: HomeGame) {
-        games = games.map { game ->
-            if (game.id == updatedGame.id) updatedGame else game
-        }
-    }
-
-    fun openDeleteScreen(game: HomeGame) {
+    fun openDeleteScreen(game: Game) {
         selectedGameId = game.id
         deleteReturnDestination = currentDestination
         currentScreen = AppScreen.DELETE_GAME
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.errors.collect { message ->
+            snackbarHostState.showSnackbar(message)
+        }
     }
 
     NavigationSuiteScaffold(
@@ -103,7 +119,10 @@ fun GameTrackerApp() {
             }
         },
     ) {
-        Scaffold(modifier = Modifier.fillMaxSize()) { contentPadding ->
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+        ) { contentPadding ->
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -112,15 +131,13 @@ fun GameTrackerApp() {
                 when (currentScreen) {
                     AppScreen.ADD_GAME -> AddGameScreen(
                         onSaveGame = { title, trophyCount, trophyMax, isCompleted, isFavourite ->
-                            games = games + HomeGame(
-                                id = nextGameId,
+                            viewModel.addGame(
                                 title = title,
                                 trophyCount = trophyCount,
                                 trophyMax = trophyMax,
                                 isCompleted = isCompleted,
                                 isFavourite = isFavourite,
                             )
-                            nextGameId += 1
                             currentScreen = AppScreen.BROWSING
                         },
                         onCancel = { currentScreen = AppScreen.BROWSING },
@@ -133,7 +150,7 @@ fun GameTrackerApp() {
                             EditGameScreen(
                                 game = game,
                                 onSaveGame = { updatedGame ->
-                                    updateGame(updatedGame)
+                                    viewModel.updateGame(updatedGame)
                                     selectedGameId = null
                                     currentScreen = AppScreen.BROWSING
                                 },
@@ -152,7 +169,7 @@ fun GameTrackerApp() {
                         games = games,
                         initialSelectedGameId = selectedGameId,
                         onDeleteGame = { game ->
-                            games = games.filterNot { it.id == game.id }
+                            viewModel.deleteGame(game)
                             selectedGameId = null
                             currentDestination = deleteReturnDestination
                             currentScreen = AppScreen.BROWSING
@@ -175,7 +192,7 @@ fun GameTrackerApp() {
                             },
                             onDeleteGame = ::openDeleteScreen,
                             onToggleFavourite = { game ->
-                                updateGame(game.copy(isFavourite = !game.isFavourite))
+                                viewModel.updateGame(game.copy(isFavourite = !game.isFavourite))
                             },
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -190,13 +207,13 @@ fun GameTrackerApp() {
                             },
                             onDeleteGame = ::openDeleteScreen,
                             onToggleFavourite = { game ->
-                                updateGame(game.copy(isFavourite = !game.isFavourite))
+                                viewModel.updateGame(game.copy(isFavourite = !game.isFavourite))
                             },
                             modifier = Modifier.fillMaxSize(),
                         )
 
                         AppDestination.FAVOURITES -> FavouritesScreen(
-                            games = games,
+                            favouriteGames = favouriteGames,
                             onBrowseGames = { currentDestination = AppDestination.GAMES },
                             onGameSelected = { gameForDetails = it },
                             onEditGame = { game ->
@@ -205,7 +222,7 @@ fun GameTrackerApp() {
                             },
                             onDeleteGame = ::openDeleteScreen,
                             onToggleFavourite = { game ->
-                                updateGame(game.copy(isFavourite = !game.isFavourite))
+                                viewModel.updateGame(game.copy(isFavourite = !game.isFavourite))
                             },
                             modifier = Modifier.fillMaxSize(),
                         )

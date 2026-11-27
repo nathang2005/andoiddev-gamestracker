@@ -23,15 +23,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.gametracker.model.Game
 
 @Composable
 fun GamesListScreen(
-    games: List<HomeGame>,
+    games: List<Game>,
     onAddGame: () -> Unit,
-    onGameSelected: (HomeGame) -> Unit,
-    onEditGame: (HomeGame) -> Unit,
-    onDeleteGame: (HomeGame) -> Unit,
-    onToggleFavourite: (HomeGame) -> Unit,
+    onGameSelected: (Game) -> Unit,
+    onEditGame: (Game) -> Unit,
+    onDeleteGame: (Game) -> Unit,
+    onToggleFavourite: (Game) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -100,7 +101,7 @@ fun GamesListScreen(
                     contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    items(games, key = HomeGame::id) { game ->
+                    items(games, key = Game::id) { game ->
                         GameListCard(
                             game = game,
                             onGameSelected = { onGameSelected(game) },
@@ -117,7 +118,7 @@ fun GamesListScreen(
 
 @Composable
 internal fun GameListCard(
-    game: HomeGame,
+    game: Game,
     onGameSelected: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,

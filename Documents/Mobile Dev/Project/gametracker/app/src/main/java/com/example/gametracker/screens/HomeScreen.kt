@@ -25,27 +25,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-
-data class HomeGame(
-    val id: Long,
-    val title: String,
-    val trophyCount: Int,
-    val trophyMax: Int,
-    val isCompleted: Boolean,
-    val isFavourite: Boolean,
-)
+import com.example.gametracker.model.Game
 
 @Composable
 fun HomeScreen(
-    games: List<HomeGame>,
+    games: List<Game>,
     onAddGame: () -> Unit,
-    onEditGame: (HomeGame) -> Unit,
-    onDeleteGame: (HomeGame) -> Unit,
-    onToggleFavourite: (HomeGame) -> Unit,
+    onEditGame: (Game) -> Unit,
+    onDeleteGame: (Game) -> Unit,
+    onToggleFavourite: (Game) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val completedCount = games.count(HomeGame::isCompleted)
-    val favouriteCount = games.count(HomeGame::isFavourite)
+    val completedCount = games.count(Game::isCompleted)
+    val favouriteCount = games.count(Game::isFavourite)
     val trophyCount = games.sumOf { it.trophyCount.toLong() }
     val trophyMax = games.sumOf { it.trophyMax.toLong() }
 
@@ -138,7 +130,7 @@ fun HomeScreen(
                     contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    items(games, key = HomeGame::id) { game ->
+                    items(games, key = Game::id) { game ->
                         GameCard(
                             game = game,
                             onEdit = { onEditGame(game) },
@@ -217,7 +209,7 @@ private fun EmptyGamesMessage(
 
 @Composable
 private fun GameCard(
-    game: HomeGame,
+    game: Game,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onToggleFavourite: () -> Unit,
@@ -264,7 +256,7 @@ private fun HomeScreenPreview() {
     MaterialTheme {
         HomeScreen(
             games = listOf(
-                HomeGame(
+                Game(
                     id = 1,
                     title = "Example Adventure",
                     trophyCount = 18,
@@ -272,7 +264,7 @@ private fun HomeScreenPreview() {
                     isCompleted = false,
                     isFavourite = true,
                 ),
-                HomeGame(
+                Game(
                     id = 2,
                     title = "Puzzle Quest",
                     trophyCount = 32,

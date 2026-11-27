@@ -30,11 +30,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.gametracker.model.Game
 
 @Composable
 fun DeleteGameScreen(
-    games: List<HomeGame>,
-    onDeleteGame: (HomeGame) -> Unit,
+    games: List<Game>,
+    onDeleteGame: (Game) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
     initialSelectedGameId: Long? = null,
@@ -76,7 +77,7 @@ fun DeleteGameScreen(
                 contentPadding = PaddingValues(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(games, key = HomeGame::id) { game ->
+                items(games, key = Game::id) { game ->
                     val isSelected = game.id == selectedGameId
                     Card(
                         onClick = {

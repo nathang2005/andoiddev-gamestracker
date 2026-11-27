@@ -2,11 +2,12 @@ package com.example.gametracker.screens
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.example.gametracker.model.Game
 
 @Composable
 fun EditGameScreen(
-    game: HomeGame,
-    onSaveGame: (HomeGame) -> Unit,
+    game: Game,
+    onSaveGame: (Game) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
