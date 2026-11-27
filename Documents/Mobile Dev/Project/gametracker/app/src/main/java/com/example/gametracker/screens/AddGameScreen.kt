@@ -31,7 +31,13 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun AddGameScreen(
-    onSaveGame: (title: String, trophyCount: Int, isCompleted: Boolean, isFavourite: Boolean) -> Unit,
+    onSaveGame: (
+        title: String,
+        trophyCount: Int,
+        trophyMax: Int,
+        isCompleted: Boolean,
+        isFavourite: Boolean,
+    ) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -48,7 +54,13 @@ fun AddGameScreen(
 internal fun GameEditorForm(
     screenTitle: String,
     saveLabel: String,
-    onSaveGame: (title: String, trophyCount: Int, isCompleted: Boolean, isFavourite: Boolean) -> Unit,
+    onSaveGame: (
+        title: String,
+        trophyCount: Int,
+        trophyMax: Int,
+        isCompleted: Boolean,
+        isFavourite: Boolean,
+    ) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
     initialGame: HomeGame? = null,
@@ -56,8 +68,11 @@ internal fun GameEditorForm(
     var title by rememberSaveable(initialGame?.id) {
         mutableStateOf(initialGame?.title.orEmpty())
     }
-    var trophyText by rememberSaveable(initialGame?.id) {
+    var trophyCountText by rememberSaveable(initialGame?.id) {
         mutableStateOf(initialGame?.trophyCount?.toString() ?: "0")
+    }
+    var trophyMaxText by rememberSaveable(initialGame?.id) {
+        mutableStateOf(initialGame?.trophyMax?.toString() ?: "0")
     }
     var isCompleted by rememberSaveable(initialGame?.id) {
         mutableStateOf(initialGame?.isCompleted ?: false)
@@ -69,7 +84,10 @@ internal fun GameEditorForm(
         mutableStateOf(false)
     }
 
-    val trophyCount = trophyText.toIntOrNull()?.takeIf { it >= 0 }
+    val trophyCount = trophyCountText.toIntOrNull()?.takeIf { it >= 0 }
+    val trophyMax = trophyMaxText.toIntOrNull()?.takeIf { it >= 0 }
+    val trophyCountExceedsMax =
+        trophyCount != null && trophyMax != null && trophyCount > trophyMax
     val titleIsValid = title.isNotBlank()
 
     Column(
@@ -99,20 +117,57 @@ internal fun GameEditorForm(
         )
         Spacer(Modifier.height(12.dp))
 
-        OutlinedTextField(
-            value = trophyText,
-            onValueChange = { trophyText = it },
-            label = { Text("Trophy count") },
-            singleLine = true,
-            isError = hasAttemptedSave && trophyCount == null,
-            supportingText = {
-                if (hasAttemptedSave && trophyCount == null) {
-                    Text("Enter a whole number of zero or more.")
-                }
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.fillMaxWidth(),
+        Text(
+            text = "Trophy progress",
+            style = MaterialTheme.typography.titleSmall,
         )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "Enter trophies earned and the game's total.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedTextField(
+                value = trophyCountText,
+                onValueChange = { trophyCountText = it },
+                label = { Text("Earned") },
+                singleLine = true,
+                isError = hasAttemptedSave && (trophyCount == null || trophyCountExceedsMax),
+                supportingText = {
+                    if (hasAttemptedSave && trophyCount == null) {
+                        Text("Enter a whole number.")
+                    } else if (hasAttemptedSave && trophyCountExceedsMax) {
+                        Text("Cannot exceed total.")
+                    }
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = "/",
+                style = MaterialTheme.typography.titleLarge,
+            )
+            OutlinedTextField(
+                value = trophyMaxText,
+                onValueChange = { trophyMaxText = it },
+                label = { Text("Total") },
+                singleLine = true,
+                isError = hasAttemptedSave && trophyMax == null,
+                supportingText = {
+                    if (hasAttemptedSave && trophyMax == null) {
+                        Text("Enter a whole number.")
+                    }
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
+            )
+        }
         Spacer(Modifier.height(12.dp))
 
         Row(
@@ -156,8 +211,19 @@ internal fun GameEditorForm(
             Button(
                 onClick = {
                     hasAttemptedSave = true
-                    if (titleIsValid && trophyCount != null) {
-                        onSaveGame(title.trim(), trophyCount, isCompleted, isFavourite)
+                    if (
+                        titleIsValid &&
+                        trophyCount != null &&
+                        trophyMax != null &&
+                        trophyCount <= trophyMax
+                    ) {
+                        onSaveGame(
+                            title.trim(),
+                            trophyCount,
+                            trophyMax,
+                            isCompleted,
+                            isFavourite,
+                        )
                     }
                 },
                 modifier = Modifier.weight(1f),

@@ -13,10 +13,10 @@ data class GameEntity(
     val title: String,
     @ColumnInfo(name = "completed")
     val completed: Boolean = false,
-    @ColumnInfo(name = "trophie_count")
-    val trophieCount: Int = 0,
-    @ColumnInfo(name = "trophie_max")
-    val trophieMax: Int = 0,
+    @ColumnInfo(name = "trophy_count")
+    val trophyCount: Int = 0,
+    @ColumnInfo(name = "trophy_max")
+    val trophyMax: Int = 0,
     @ColumnInfo(name = "favourite")
     val favourite: Boolean = false,
 )

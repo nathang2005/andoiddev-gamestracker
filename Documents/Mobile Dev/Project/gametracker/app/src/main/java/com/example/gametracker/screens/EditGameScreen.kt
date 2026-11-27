@@ -14,11 +14,12 @@ fun EditGameScreen(
         screenTitle = "Edit game",
         saveLabel = "Save changes",
         initialGame = game,
-        onSaveGame = { title, trophyCount, isCompleted, isFavourite ->
+        onSaveGame = { title, trophyCount, trophyMax, isCompleted, isFavourite ->
             onSaveGame(
                 game.copy(
                     title = title,
                     trophyCount = trophyCount,
+                    trophyMax = trophyMax,
                     isCompleted = isCompleted,
                     isFavourite = isFavourite,
                 ),

@@ -30,6 +30,7 @@ data class HomeGame(
     val id: Long,
     val title: String,
     val trophyCount: Int,
+    val trophyMax: Int,
     val isCompleted: Boolean,
     val isFavourite: Boolean,
 )
@@ -46,6 +47,7 @@ fun HomeScreen(
     val completedCount = games.count(HomeGame::isCompleted)
     val favouriteCount = games.count(HomeGame::isFavourite)
     val trophyCount = games.sumOf { it.trophyCount.toLong() }
+    val trophyMax = games.sumOf { it.trophyMax.toLong() }
 
     Scaffold(
         modifier = modifier,
@@ -104,7 +106,7 @@ fun HomeScreen(
                 ) {
                     HomeStat(
                         label = "Trophies",
-                        value = trophyCount.toString(),
+                        value = "$trophyCount / $trophyMax",
                         modifier = Modifier.weight(1f),
                     )
                     HomeStat(
@@ -233,7 +235,7 @@ private fun GameCard(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "${game.trophyCount} trophies · ${if (game.isCompleted) "Completed" else "In progress"}",
+                text = "${game.trophyCount} / ${game.trophyMax} trophies · ${if (game.isCompleted) "Completed" else "In progress"}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -266,6 +268,7 @@ private fun HomeScreenPreview() {
                     id = 1,
                     title = "Example Adventure",
                     trophyCount = 18,
+                    trophyMax = 40,
                     isCompleted = false,
                     isFavourite = true,
                 ),
@@ -273,6 +276,7 @@ private fun HomeScreenPreview() {
                     id = 2,
                     title = "Puzzle Quest",
                     trophyCount = 32,
+                    trophyMax = 32,
                     isCompleted = true,
                     isFavourite = false,
                 ),

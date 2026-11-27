@@ -111,11 +111,12 @@ fun GameTrackerApp() {
             ) {
                 when (currentScreen) {
                     AppScreen.ADD_GAME -> AddGameScreen(
-                        onSaveGame = { title, trophyCount, isCompleted, isFavourite ->
+                        onSaveGame = { title, trophyCount, trophyMax, isCompleted, isFavourite ->
                             games = games + HomeGame(
                                 id = nextGameId,
                                 title = title,
                                 trophyCount = trophyCount,
+                                trophyMax = trophyMax,
                                 isCompleted = isCompleted,
                                 isFavourite = isFavourite,
                             )
@@ -220,7 +221,7 @@ fun GameTrackerApp() {
             title = { Text(game.title) },
             text = {
                 Text(
-                    text = "${game.trophyCount} trophies\n" +
+                    text = "${game.trophyCount} / ${game.trophyMax} trophies\n" +
                         "Status: ${if (game.isCompleted) "Completed" else "In progress"}\n" +
                         "Favourite: ${if (game.isFavourite) "Yes" else "No"}",
                 )

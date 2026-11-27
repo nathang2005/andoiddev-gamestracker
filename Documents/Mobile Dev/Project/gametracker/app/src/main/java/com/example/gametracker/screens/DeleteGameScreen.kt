@@ -111,7 +111,7 @@ fun DeleteGameScreen(
                                     fontWeight = FontWeight.SemiBold,
                                 )
                                 Text(
-                                    text = "${game.trophyCount} trophies · ${if (game.isCompleted) "Completed" else "In progress"}",
+                                    text = "${game.trophyCount} / ${game.trophyMax} trophies · ${if (game.isCompleted) "Completed" else "In progress"}",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
