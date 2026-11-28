@@ -22,6 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.gametracker.R
@@ -48,20 +50,20 @@ fun FavouritesScreen(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Favourites",
+                    text = stringResource(R.string.favourites_title),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Your favourite games, all in one place.",
+                    text = stringResource(R.string.favourites_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Icon(
                 painter = painterResource(R.drawable.ic_large_heart),
-                contentDescription = "Favourite heart",
+                contentDescription = stringResource(R.string.favourite_heart_description),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                     .padding(start = 12.dp)
@@ -79,13 +81,13 @@ fun FavouritesScreen(
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
-                        text = "No favourites yet",
+                        text = stringResource(R.string.no_favourites),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Mark a game as a favourite to find it here.",
+                        text = stringResource(R.string.no_favourites_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -93,13 +95,17 @@ fun FavouritesScreen(
                         onClick = onBrowseGames,
                         contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
                     ) {
-                        Text("Browse all games")
+                        Text(stringResource(R.string.browse_all_games))
                     }
                 }
             }
         } else {
             Text(
-                text = "${favouriteGames.size} ${if (favouriteGames.size == 1) "favourite" else "favourites"}",
+                text = pluralStringResource(
+                    R.plurals.favourite_count,
+                    favouriteGames.size,
+                    favouriteGames.size,
+                ),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

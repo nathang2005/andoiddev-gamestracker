@@ -17,6 +17,8 @@ data class GameEntity(
     val trophyCount: Int = 0,
     @ColumnInfo(name = "trophy_max")
     val trophyMax: Int = 0,
+    @ColumnInfo(name = "hours_played")
+    val hoursPlayed: Int = 0,
     @ColumnInfo(name = "favourite")
     val favourite: Boolean = false,
 )

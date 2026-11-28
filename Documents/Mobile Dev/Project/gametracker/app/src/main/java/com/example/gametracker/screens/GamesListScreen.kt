@@ -27,6 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.gametracker.R
@@ -47,7 +49,7 @@ fun GamesListScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = onAddGame) {
-                Text("Add game")
+                Text(stringResource(R.string.add_game))
             }
         },
     ) { contentPadding ->
@@ -65,20 +67,24 @@ fun GamesListScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Games library",
+                        text = stringResource(R.string.games_library),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "${games.size} ${if (games.size == 1) "game" else "games"} in your collection. Tap a game to view its stats.",
+                        text = pluralStringResource(
+                            R.plurals.games_in_collection,
+                            games.size,
+                            games.size,
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Icon(
                     painter = painterResource(R.drawable.ic_trophy),
-                    contentDescription = "Trophy",
+                    contentDescription = stringResource(R.string.trophy_icon_description),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
                         .padding(start = 12.dp)
@@ -99,13 +105,13 @@ fun GamesListScreen(
                 ) {
                     Column(modifier = Modifier.padding(20.dp)) {
                         Text(
-                            text = "No games added",
+                            text = stringResource(R.string.no_games_added),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Add a game to start tracking your collection.",
+                            text = stringResource(R.string.empty_games_hint),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -113,7 +119,7 @@ fun GamesListScreen(
                             onClick = onAddGame,
                             contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
                         ) {
-                            Text("Add your first game")
+                            Text(stringResource(R.string.add_first_game))
                         }
                     }
                 }
@@ -164,7 +170,23 @@ internal fun GameListCard(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "${game.trophyCount} / ${game.trophyMax} trophies · ${if (game.isCompleted) "Completed" else "In progress"}",
+                text = stringResource(
+                    R.string.game_progress,
+                    game.trophyCount,
+                    game.trophyMax,
+                    stringResource(
+                        if (game.isCompleted) R.string.status_completed else R.string.status_in_progress,
+                    ),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = pluralStringResource(
+                    R.plurals.hours_played,
+                    game.hoursPlayed,
+                    game.hoursPlayed,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -174,13 +196,17 @@ internal fun GameListCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 TextButton(onClick = onToggleFavourite) {
-                    Text(if (game.isFavourite) "Unfavourite" else "Favourite")
+                    Text(
+                        stringResource(
+                            if (game.isFavourite) R.string.unfavourite else R.string.favourite,
+                        ),
+                    )
                 }
                 TextButton(onClick = onEdit) {
-                    Text("Edit")
+                    Text(stringResource(R.string.edit))
                 }
                 TextButton(onClick = onDelete) {
-                    Text("Delete")
+                    Text(stringResource(R.string.delete))
                 }
             }
         }

@@ -20,13 +20,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.gametracker.R
 import com.example.gametracker.screens.AddGameScreen
 import com.example.gametracker.screens.DeleteGameScreen
 import com.example.gametracker.screens.EditGameScreen
@@ -34,11 +39,13 @@ import com.example.gametracker.screens.FavouritesScreen
 import com.example.gametracker.screens.GamesListScreen
 import com.example.gametracker.screens.HomeScreen
 import com.example.gametracker.data.GameDatabase
+import com.example.gametracker.data.GameOperation
 import com.example.gametracker.data.GameRepository
 import com.example.gametracker.data.GameViewModel
 import com.example.gametracker.data.GameViewModelFactory
 import com.example.gametracker.model.Game
 import com.example.gametracker.ui.theme.GametrackerTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,12 +68,12 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class AppDestination(
-    val label: String,
+    val label: Int,
     val icon: Int,
 ) {
-    HOME("Home", R.drawable.ic_home),
-    GAMES("Games", R.drawable.ic_trophy),
-    FAVOURITES("Favourites", R.drawable.ic_favorite),
+    HOME(R.string.nav_home, R.drawable.ic_home),
+    GAMES(R.string.nav_games, R.drawable.ic_trophy),
+    FAVOURITES(R.string.nav_favourites, R.drawable.ic_favorite),
 }
 
 private enum class AppScreen {
@@ -83,9 +90,12 @@ fun GameTrackerApp(viewModel: GameViewModel) {
     var deleteReturnDestination by rememberSaveable { mutableStateOf(AppDestination.GAMES) }
     var selectedGameId by rememberSaveable { mutableStateOf<Long?>(null) }
     var gameForDetails by remember { mutableStateOf<Game?>(null) }
+    var gamePickedByShake by rememberSaveable { mutableStateOf(false) }
     val games by viewModel.games.collectAsStateWithLifecycle()
     val favouriteGames by viewModel.favouriteGames.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     fun openDeleteScreen(game: Game) {
         selectedGameId = game.id
@@ -94,7 +104,16 @@ fun GameTrackerApp(viewModel: GameViewModel) {
     }
 
     LaunchedEffect(viewModel) {
-        viewModel.errors.collect { message ->
+        viewModel.errors.collect { error ->
+            val action = when (error.operation) {
+                GameOperation.SAVE -> context.getString(R.string.error_save_game)
+                GameOperation.UPDATE -> context.getString(R.string.error_update_game)
+                GameOperation.DELETE -> context.getString(R.string.error_delete_game)
+            }
+            val detail = error.detail?.let {
+                context.getString(R.string.error_detail, it)
+            }.orEmpty()
+            val message = context.getString(R.string.database_error, action, detail)
             snackbarHostState.showSnackbar(message)
         }
     }
@@ -106,10 +125,10 @@ fun GameTrackerApp(viewModel: GameViewModel) {
                     icon = {
                         Icon(
                             painter = painterResource(destination.icon),
-                            contentDescription = destination.label,
+                            contentDescription = stringResource(destination.label),
                         )
                     },
-                    label = { Text(destination.label) },
+                    label = { Text(stringResource(destination.label)) },
                     selected = destination == currentDestination,
                     onClick = {
                         currentDestination = destination
@@ -131,11 +150,19 @@ fun GameTrackerApp(viewModel: GameViewModel) {
             ) {
                 when (currentScreen) {
                     AppScreen.ADD_GAME -> AddGameScreen(
-                        onSaveGame = { title, trophyCount, trophyMax, isCompleted, isFavourite ->
+                        onSaveGame = {
+                                title,
+                                trophyCount,
+                                trophyMax,
+                                hoursPlayed,
+                                isCompleted,
+                                isFavourite,
+                            ->
                             viewModel.addGame(
                                 title = title,
                                 trophyCount = trophyCount,
                                 trophyMax = trophyMax,
+                                hoursPlayed = hoursPlayed,
                                 isCompleted = isCompleted,
                                 isFavourite = isFavourite,
                             )
@@ -162,7 +189,7 @@ fun GameTrackerApp(viewModel: GameViewModel) {
                                 modifier = Modifier.fillMaxSize(),
                             )
                         } else {
-                            Text("This game is no longer available.")
+                            Text(stringResource(R.string.game_unavailable))
                         }
                     }
 
@@ -186,13 +213,31 @@ fun GameTrackerApp(viewModel: GameViewModel) {
                     AppScreen.BROWSING -> when (currentDestination) {
                         AppDestination.HOME -> HomeScreen(
                             games = games,
+                            onPickGame = {
+                                val nextGame = games
+                                    .filterNot(Game::isCompleted)
+                                    .randomOrNull()
+                                if (nextGame == null) {
+                                    coroutineScope.launch {
+                                        snackbarHostState.showSnackbar(
+                                            context.getString(R.string.picker_no_games),
+                                        )
+                                    }
+                                } else {
+                                    gamePickedByShake = true
+                                    gameForDetails = nextGame
+                                }
+                            },
                             modifier = Modifier.fillMaxSize(),
                         )
 
                         AppDestination.GAMES -> GamesListScreen(
                             games = games,
                             onAddGame = { currentScreen = AppScreen.ADD_GAME },
-                            onGameSelected = { gameForDetails = it },
+                            onGameSelected = {
+                                gamePickedByShake = false
+                                gameForDetails = it
+                            },
                             onEditGame = { game ->
                                 selectedGameId = game.id
                                 currentScreen = AppScreen.EDIT_GAME
@@ -207,7 +252,10 @@ fun GameTrackerApp(viewModel: GameViewModel) {
                         AppDestination.FAVOURITES -> FavouritesScreen(
                             favouriteGames = favouriteGames,
                             onBrowseGames = { currentDestination = AppDestination.GAMES },
-                            onGameSelected = { gameForDetails = it },
+                            onGameSelected = {
+                                gamePickedByShake = false
+                                gameForDetails = it
+                            },
                             onEditGame = { game ->
                                 selectedGameId = game.id
                                 currentScreen = AppScreen.EDIT_GAME
@@ -225,30 +273,77 @@ fun GameTrackerApp(viewModel: GameViewModel) {
     }
 
     gameForDetails?.let { game ->
+        val progress = stringResource(
+            R.string.game_progress,
+            game.trophyCount,
+            game.trophyMax,
+            stringResource(
+                if (game.isCompleted) R.string.status_completed else R.string.status_in_progress,
+            ),
+        )
+        val hoursPlayed = pluralStringResource(
+            R.plurals.hours_played,
+            game.hoursPlayed,
+            game.hoursPlayed,
+        )
+        val status = stringResource(
+            if (game.isCompleted) R.string.status_completed else R.string.status_in_progress,
+        )
+        val favourite = stringResource(
+            if (game.isFavourite) R.string.favourite_yes else R.string.favourite_no,
+        )
         AlertDialog(
-            onDismissRequest = { gameForDetails = null },
-            title = { Text(game.title) },
+            onDismissRequest = {
+                gameForDetails = null
+                gamePickedByShake = false
+            },
+            title = {
+                Text(
+                    if (gamePickedByShake) {
+                        stringResource(R.string.picker_try_playing, game.title)
+                    } else {
+                        game.title
+                    },
+                )
+            },
             text = {
                 Text(
-                    text = "${game.trophyCount} / ${game.trophyMax} trophies\n" +
-                        "Status: ${if (game.isCompleted) "Completed" else "In progress"}\n" +
-                        "Favourite: ${if (game.isFavourite) "Yes" else "No"}",
+                    stringResource(
+                        R.string.game_details,
+                        progress,
+                        hoursPlayed,
+                        status,
+                        favourite,
+                    ),
                 )
             },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        selectedGameId = game.id
+                        if (!gamePickedByShake) {
+                            selectedGameId = game.id
+                        }
                         gameForDetails = null
-                        currentScreen = AppScreen.EDIT_GAME
+                        if (!gamePickedByShake) {
+                            currentScreen = AppScreen.EDIT_GAME
+                        } else {
+                            gamePickedByShake = false
+                        }
                     },
                 ) {
-                    Text("Edit")
+                    Text(stringResource(if (gamePickedByShake) R.string.close else R.string.edit))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { gameForDetails = null }) {
-                    Text("Close")
+                if (!gamePickedByShake) {
+                    TextButton(
+                        onClick = {
+                            gameForDetails = null
+                            gamePickedByShake = false
+                        },
+                    ) {
+                        Text(stringResource(R.string.close))
+                    }
                 }
             },
         )

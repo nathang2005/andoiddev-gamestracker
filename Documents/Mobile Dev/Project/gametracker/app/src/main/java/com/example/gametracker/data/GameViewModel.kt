@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 class GameViewModel(
     private val gameRepository: GameRepository,
 ) : ViewModel() {
-    private val _errors = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    private val _errors = MutableSharedFlow<GameOperationError>(extraBufferCapacity = 1)
     val errors = _errors.asSharedFlow()
 
     val games: StateFlow<List<Game>> = gameRepository
@@ -38,15 +38,17 @@ class GameViewModel(
         title: String,
         trophyCount: Int,
         trophyMax: Int,
+        hoursPlayed: Int,
         isCompleted: Boolean,
         isFavourite: Boolean,
     ) {
-        launchDatabaseOperation("save the game") {
+        launchDatabaseOperation(GameOperation.SAVE) {
             gameRepository.insertGame(
                 Game(
                     title = title,
                     trophyCount = trophyCount,
                     trophyMax = trophyMax,
+                    hoursPlayed = hoursPlayed,
                     isCompleted = isCompleted,
                     isFavourite = isFavourite,
                 ),
@@ -55,19 +57,19 @@ class GameViewModel(
     }
 
     fun updateGame(game: Game) {
-        launchDatabaseOperation("update the game") {
+        launchDatabaseOperation(GameOperation.UPDATE) {
             gameRepository.updateGame(game)
         }
     }
 
     fun deleteGame(game: Game) {
-        launchDatabaseOperation("delete the game") {
+        launchDatabaseOperation(GameOperation.DELETE) {
             gameRepository.deleteGame(game)
         }
     }
 
     private fun launchDatabaseOperation(
-        action: String,
+        operationType: GameOperation,
         operation: suspend () -> Unit,
     ) {
         viewModelScope.launch {
@@ -76,12 +78,22 @@ class GameViewModel(
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: Exception) {
-                val detail = error.message?.let { ": $it" }.orEmpty()
-                _errors.emit("Could not $action$detail")
+                _errors.emit(GameOperationError(operationType, error.message))
             }
         }
     }
 }
+
+enum class GameOperation {
+    SAVE,
+    UPDATE,
+    DELETE,
+}
+
+data class GameOperationError(
+    val operation: GameOperation,
+    val detail: String?,
+)
 
 class GameViewModelFactory(
     private val gameRepository: GameRepository,

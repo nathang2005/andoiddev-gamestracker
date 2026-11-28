@@ -33,6 +33,7 @@ class GameRepository(
         title = title,
         trophyCount = trophyCount,
         trophyMax = trophyMax,
+        hoursPlayed = hoursPlayed,
         isCompleted = completed,
         isFavourite = favourite,
     )
@@ -42,6 +43,7 @@ class GameRepository(
         title = title,
         trophyCount = trophyCount,
         trophyMax = trophyMax,
+        hoursPlayed = hoursPlayed,
         completed = isCompleted,
         favourite = isFavourite,
     )

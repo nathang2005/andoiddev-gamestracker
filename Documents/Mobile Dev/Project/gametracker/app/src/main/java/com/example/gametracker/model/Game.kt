@@ -5,6 +5,7 @@ data class Game(
     val title: String,
     val trophyCount: Int = 0,
     val trophyMax: Int = 0,
+    val hoursPlayed: Int = 0,
     val isCompleted: Boolean = false,
     val isFavourite: Boolean = false,
 )

@@ -26,8 +26,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.gametracker.R
 import com.example.gametracker.model.Game
 
 @Composable
@@ -36,6 +38,7 @@ fun AddGameScreen(
         title: String,
         trophyCount: Int,
         trophyMax: Int,
+        hoursPlayed: Int,
         isCompleted: Boolean,
         isFavourite: Boolean,
     ) -> Unit,
@@ -43,8 +46,8 @@ fun AddGameScreen(
     modifier: Modifier = Modifier,
 ) {
     GameEditorForm(
-        screenTitle = "Add a game",
-        saveLabel = "Add game",
+        screenTitle = stringResource(R.string.add_game_title),
+        saveLabel = stringResource(R.string.add_game),
         onSaveGame = onSaveGame,
         onCancel = onCancel,
         modifier = modifier,
@@ -59,6 +62,7 @@ internal fun GameEditorForm(
         title: String,
         trophyCount: Int,
         trophyMax: Int,
+        hoursPlayed: Int,
         isCompleted: Boolean,
         isFavourite: Boolean,
     ) -> Unit,
@@ -75,6 +79,9 @@ internal fun GameEditorForm(
     var trophyMaxText by rememberSaveable(initialGame?.id) {
         mutableStateOf(initialGame?.trophyMax?.toString() ?: "0")
     }
+    var hoursPlayedText by rememberSaveable(initialGame?.id) {
+        mutableStateOf(initialGame?.hoursPlayed?.toString() ?: "0")
+    }
     var isCompleted by rememberSaveable(initialGame?.id) {
         mutableStateOf(initialGame?.isCompleted ?: false)
     }
@@ -87,6 +94,7 @@ internal fun GameEditorForm(
 
     val trophyCount = trophyCountText.toIntOrNull()?.takeIf { it >= 0 }
     val trophyMax = trophyMaxText.toIntOrNull()?.takeIf { it >= 0 }
+    val hoursPlayed = hoursPlayedText.toIntOrNull()?.takeIf { it >= 0 }
     val trophyCountExceedsMax =
         trophyCount != null && trophyMax != null && trophyCount > trophyMax
     val titleIsValid = title.isNotBlank()
@@ -106,12 +114,12 @@ internal fun GameEditorForm(
         OutlinedTextField(
             value = title,
             onValueChange = { title = it },
-            label = { Text("Game title") },
+            label = { Text(stringResource(R.string.game_title_label)) },
             singleLine = true,
             isError = hasAttemptedSave && !titleIsValid,
             supportingText = {
                 if (hasAttemptedSave && !titleIsValid) {
-                    Text("Enter a game title.")
+                    Text(stringResource(R.string.game_title_required))
                 }
             },
             modifier = Modifier.fillMaxWidth(),
@@ -119,12 +127,12 @@ internal fun GameEditorForm(
         Spacer(Modifier.height(12.dp))
 
         Text(
-            text = "Trophy progress",
+            text = stringResource(R.string.trophy_progress),
             style = MaterialTheme.typography.titleSmall,
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "Enter trophies earned and the game's total.",
+            text = stringResource(R.string.trophy_progress_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -137,14 +145,14 @@ internal fun GameEditorForm(
             OutlinedTextField(
                 value = trophyCountText,
                 onValueChange = { trophyCountText = it },
-                label = { Text("Earned") },
+                label = { Text(stringResource(R.string.earned)) },
                 singleLine = true,
                 isError = hasAttemptedSave && (trophyCount == null || trophyCountExceedsMax),
                 supportingText = {
                     if (hasAttemptedSave && trophyCount == null) {
-                        Text("Enter a whole number.")
+                        Text(stringResource(R.string.whole_number_required))
                     } else if (hasAttemptedSave && trophyCountExceedsMax) {
-                        Text("Cannot exceed total.")
+                        Text(stringResource(R.string.trophy_count_exceeds_total))
                     }
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -157,18 +165,40 @@ internal fun GameEditorForm(
             OutlinedTextField(
                 value = trophyMaxText,
                 onValueChange = { trophyMaxText = it },
-                label = { Text("Total") },
+                label = { Text(stringResource(R.string.total)) },
                 singleLine = true,
                 isError = hasAttemptedSave && trophyMax == null,
                 supportingText = {
                     if (hasAttemptedSave && trophyMax == null) {
-                        Text("Enter a whole number.")
+                        Text(stringResource(R.string.whole_number_required))
                     }
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.weight(1f),
             )
         }
+        Spacer(Modifier.height(12.dp))
+
+        OutlinedTextField(
+            value = hoursPlayedText,
+            onValueChange = { input ->
+                if (input.isEmpty() || input.all { it in '0'..'9' }) {
+                    hoursPlayedText = input
+                }
+            },
+            label = { Text(stringResource(R.string.hours_played_label)) },
+            singleLine = true,
+            isError = hasAttemptedSave && hoursPlayed == null,
+            supportingText = {
+                if (hasAttemptedSave && hoursPlayed == null) {
+                    Text(stringResource(R.string.hours_played_validation))
+                } else {
+                    Text(stringResource(R.string.whole_hours_hint))
+                }
+            },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth(),
+        )
         Spacer(Modifier.height(12.dp))
 
         Row(
@@ -185,7 +215,7 @@ internal fun GameEditorForm(
                 checked = isCompleted,
                 onCheckedChange = null,
             )
-            Text("Completed")
+            Text(stringResource(R.string.completed))
         }
         Row(
             modifier = Modifier
@@ -201,7 +231,7 @@ internal fun GameEditorForm(
                 checked = isFavourite,
                 onCheckedChange = null,
             )
-            Text("Add to favourites")
+            Text(stringResource(R.string.add_to_favourites))
         }
         Spacer(Modifier.height(20.dp))
 
@@ -216,12 +246,14 @@ internal fun GameEditorForm(
                         titleIsValid &&
                         trophyCount != null &&
                         trophyMax != null &&
+                        hoursPlayed != null &&
                         trophyCount <= trophyMax
                     ) {
                         onSaveGame(
                             title.trim(),
                             trophyCount,
                             trophyMax,
+                            hoursPlayed,
                             isCompleted,
                             isFavourite,
                         )
@@ -235,7 +267,7 @@ internal fun GameEditorForm(
                 onClick = onCancel,
                 modifier = Modifier.weight(1f),
             ) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
         }
     }

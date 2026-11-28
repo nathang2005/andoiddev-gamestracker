@@ -28,8 +28,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.gametracker.R
 import com.example.gametracker.model.Game
 
 @Composable
@@ -52,12 +55,12 @@ fun DeleteGameScreen(
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
         Text(
-            text = "Delete a game",
+            text = stringResource(R.string.delete_game_title),
             style = MaterialTheme.typography.headlineMedium,
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "Choose the game you want to remove from your library.",
+            text = stringResource(R.string.delete_game_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -65,7 +68,7 @@ fun DeleteGameScreen(
 
         if (games.isEmpty()) {
             Text(
-                text = "There are no games to delete.",
+                text = stringResource(R.string.no_games_to_delete),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.weight(1f),
             )
@@ -112,7 +115,27 @@ fun DeleteGameScreen(
                                     fontWeight = FontWeight.SemiBold,
                                 )
                                 Text(
-                                    text = "${game.trophyCount} / ${game.trophyMax} trophies · ${if (game.isCompleted) "Completed" else "In progress"}",
+                                    text = stringResource(
+                                        R.string.game_progress,
+                                        game.trophyCount,
+                                        game.trophyMax,
+                                        stringResource(
+                                            if (game.isCompleted) {
+                                                R.string.status_completed
+                                            } else {
+                                                R.string.status_in_progress
+                                            },
+                                        ),
+                                    ),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Text(
+                                    text = pluralStringResource(
+                                        R.plurals.hours_played,
+                                        game.hoursPlayed,
+                                        game.hoursPlayed,
+                                    ),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -132,13 +155,13 @@ fun DeleteGameScreen(
                 enabled = selectedGame != null,
                 modifier = Modifier.weight(1f),
             ) {
-                Text("Delete selected")
+                Text(stringResource(R.string.delete_selected))
             }
             OutlinedButton(
                 onClick = onCancel,
                 modifier = Modifier.weight(1f),
             ) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
         }
     }
@@ -146,8 +169,10 @@ fun DeleteGameScreen(
     if (showConfirmation && selectedGame != null) {
         AlertDialog(
             onDismissRequest = { showConfirmation = false },
-            title = { Text("Delete ${selectedGame.title}?") },
-            text = { Text("This game will be removed from your library.") },
+            title = {
+                Text(stringResource(R.string.delete_confirmation_title, selectedGame.title))
+            },
+            text = { Text(stringResource(R.string.delete_confirmation_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -156,12 +181,12 @@ fun DeleteGameScreen(
                         showConfirmation = false
                     },
                 ) {
-                    Text("Delete")
+                    Text(stringResource(R.string.delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showConfirmation = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             },
         )
