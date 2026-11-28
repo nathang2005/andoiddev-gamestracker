@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.gametracker.screens.AddGameScreen
@@ -64,7 +65,7 @@ private enum class AppDestination(
     val icon: Int,
 ) {
     HOME("Home", R.drawable.ic_home),
-    GAMES("Games", R.drawable.ic_account_box),
+    GAMES("Games", R.drawable.ic_trophy),
     FAVOURITES("Favourites", R.drawable.ic_favorite),
 }
 
@@ -185,15 +186,6 @@ fun GameTrackerApp(viewModel: GameViewModel) {
                     AppScreen.BROWSING -> when (currentDestination) {
                         AppDestination.HOME -> HomeScreen(
                             games = games,
-                            onAddGame = { currentScreen = AppScreen.ADD_GAME },
-                            onEditGame = { game ->
-                                selectedGameId = game.id
-                                currentScreen = AppScreen.EDIT_GAME
-                            },
-                            onDeleteGame = ::openDeleteScreen,
-                            onToggleFavourite = { game ->
-                                viewModel.updateGame(game.copy(isFavourite = !game.isFavourite))
-                            },
                             modifier = Modifier.fillMaxSize(),
                         )
 

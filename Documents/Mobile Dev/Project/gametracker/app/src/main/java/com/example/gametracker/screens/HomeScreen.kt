@@ -15,11 +15,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -30,10 +27,6 @@ import com.example.gametracker.model.Game
 @Composable
 fun HomeScreen(
     games: List<Game>,
-    onAddGame: () -> Unit,
-    onEditGame: (Game) -> Unit,
-    onDeleteGame: (Game) -> Unit,
-    onToggleFavourite: (Game) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val completedCount = games.count(Game::isCompleted)
@@ -41,103 +34,84 @@ fun HomeScreen(
     val trophyCount = games.sumOf { it.trophyCount.toLong() }
     val trophyMax = games.sumOf { it.trophyMax.toLong() }
 
-    Scaffold(
-        modifier = modifier,
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onAddGame,
+    Column(
+        modifier = modifier.fillMaxSize(),
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+            Text(
+                text = "Your games",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "Track your progress, trophies and favourites.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Spacer(Modifier.height(20.dp))
+            Text(
+                text = "Overview",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text("Add game")
-            }
-        },
-    ) { contentPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(contentPadding),
-        ) {
-            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-                Text(
-                    text = "Your games",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
+                HomeStat(
+                    label = "Games",
+                    value = games.size.toString(),
+                    modifier = Modifier.weight(1f),
                 )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "Track your progress, trophies and favourites.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-
-                Spacer(Modifier.height(20.dp))
-                Text(
-                    text = "Overview",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    HomeStat(
-                        label = "Games",
-                        value = games.size.toString(),
-                        modifier = Modifier.weight(1f),
-                    )
-                    HomeStat(
-                        label = "Completed",
-                        value = completedCount.toString(),
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    HomeStat(
-                        label = "Trophies",
-                        value = "$trophyCount / $trophyMax",
-                        modifier = Modifier.weight(1f),
-                    )
-                    HomeStat(
-                        label = "Favourites",
-                        value = favouriteCount.toString(),
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                Spacer(Modifier.height(22.dp))
-                Text(
-                    text = "All games",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                HomeStat(
+                    label = "Completed",
+                    value = completedCount.toString(),
+                    modifier = Modifier.weight(1f),
                 )
             }
-
-            if (games.isEmpty()) {
-                EmptyGamesMessage(
-                    onAddGame = onAddGame,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp),
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                HomeStat(
+                    label = "Trophies",
+                    value = "$trophyCount / $trophyMax",
+                    modifier = Modifier.weight(1f),
                 )
-            } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 96.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    items(games, key = Game::id) { game ->
-                        GameCard(
-                            game = game,
-                            onEdit = { onEditGame(game) },
-                            onDelete = { onDeleteGame(game) },
-                            onToggleFavourite = { onToggleFavourite(game) },
-                        )
-                    }
+                HomeStat(
+                    label = "Favourites",
+                    value = favouriteCount.toString(),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(Modifier.height(22.dp))
+            Text(
+                text = "All games",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+
+        if (games.isEmpty()) {
+            EmptyGamesMessage(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                items(games, key = Game::id) { game ->
+                    GameCard(game = game)
                 }
             }
         }
@@ -172,7 +146,6 @@ private fun HomeStat(
 
 @Composable
 private fun EmptyGamesMessage(
-    onAddGame: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -193,27 +166,16 @@ private fun EmptyGamesMessage(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Add a game to start tracking its trophies and progress.",
+                text = "Games added in the Games tab will appear here.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            TextButton(
-                onClick = onAddGame,
-                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
-            ) {
-                Text("Add your first game")
-            }
         }
     }
 }
 
 @Composable
-private fun GameCard(
-    game: Game,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
-    onToggleFavourite: () -> Unit,
-) {
+private fun GameCard(game: Game) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -231,21 +193,6 @@ private fun GameCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                TextButton(onClick = onToggleFavourite) {
-                    Text(if (game.isFavourite) "Remove favourite" else "Add favourite")
-                }
-                TextButton(onClick = onEdit) {
-                    Text("Edit")
-                }
-                TextButton(onClick = onDelete) {
-                    Text("Delete")
-                }
-            }
         }
     }
 }
@@ -273,10 +220,6 @@ private fun HomeScreenPreview() {
                     isFavourite = false,
                 ),
             ),
-            onAddGame = {},
-            onEditGame = {},
-            onDeleteGame = {},
-            onToggleFavourite = {},
         )
     }
 }
