@@ -69,6 +69,7 @@
     <string name="stat_trophies">Trophies</string>
     <string name="stat_favourites">Favourites</string>
     <string name="stat_total_hours">Total hours played</string>
+    <string name="widget_trophy_value">%1$d / %2$d</string>
     <string name="pick_next_game">Pick your next game</string>
     <string name="shake_or_tap_pick">Shake your device or tap Pick.</string>
     <string name="choose_random_game">Choose a random unfinished game.</string>

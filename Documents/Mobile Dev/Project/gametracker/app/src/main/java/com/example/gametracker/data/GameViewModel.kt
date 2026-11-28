@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 
 class GameViewModel(
     private val gameRepository: GameRepository,
+    private val onGamesChanged: () -> Unit,
 ) : ViewModel() {
     private val _errors = MutableSharedFlow<GameOperationError>(extraBufferCapacity = 1)
     val errors = _errors.asSharedFlow()
@@ -79,7 +80,9 @@ class GameViewModel(
                 throw cancellation
             } catch (error: Exception) {
                 _errors.emit(GameOperationError(operationType, error.message))
+                return@launch
             }
+            onGamesChanged()
         }
     }
 }
@@ -97,12 +100,13 @@ data class GameOperationError(
 
 class GameViewModelFactory(
     private val gameRepository: GameRepository,
+    private val onGamesChanged: () -> Unit,
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (!modelClass.isAssignableFrom(GameViewModel::class.java)) {
             throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
         @Suppress("UNCHECKED_CAST")
-        return GameViewModel(gameRepository) as T
+        return GameViewModel(gameRepository, onGamesChanged) as T
     }
 }

@@ -12,6 +12,9 @@ interface GameDao {
     @Query("SELECT * FROM games ORDER BY title COLLATE NOCASE ASC")
     fun observeAllGames(): Flow<List<GameEntity>>
 
+    @Query("SELECT * FROM games ORDER BY title COLLATE NOCASE ASC")
+    suspend fun getAllGames(): List<GameEntity>
+
     @Query("SELECT * FROM games WHERE favourite = 1 ORDER BY title COLLATE NOCASE ASC")
     fun observeFavouriteGames(): Flow<List<GameEntity>>
 

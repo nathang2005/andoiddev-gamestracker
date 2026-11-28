@@ -45,18 +45,22 @@ import com.example.gametracker.data.GameViewModel
 import com.example.gametracker.data.GameViewModelFactory
 import com.example.gametracker.model.Game
 import com.example.gametracker.ui.theme.GametrackerTheme
+import com.example.gametracker.widget.GameStatsWidgetProvider
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val appContext = applicationContext
         val gameRepository = GameRepository(
-            GameDatabase.getInstance(applicationContext).gameDao(),
+            GameDatabase.getInstance(appContext).gameDao(),
         )
         val gameViewModel = ViewModelProvider(
             this,
-            GameViewModelFactory(gameRepository),
+            GameViewModelFactory(gameRepository) {
+                GameStatsWidgetProvider.requestUpdate(appContext)
+            },
         )[GameViewModel::class.java]
 
         setContent {
