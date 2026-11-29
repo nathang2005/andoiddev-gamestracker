@@ -58,130 +58,131 @@ fun HomeScreen(
     val trophyMax = games.sumOf { it.trophyMax.toLong() }
     val totalHoursPlayed = games.sumOf { it.hoursPlayed.toLong() }
 
-    Column(
+    LazyColumn(
         modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-            Text(
-                text = stringResource(R.string.home_title),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = stringResource(R.string.home_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        item(key = "home_header") {
+            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+                Text(
+                    text = stringResource(R.string.home_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.home_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
 
-            Spacer(Modifier.height(20.dp))
-            Text(
-                text = stringResource(R.string.overview),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Spacer(Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                HomeStat(
-                    label = stringResource(R.string.stat_games),
-                    value = games.size.toString(),
-                    modifier = Modifier.weight(1f),
+                Spacer(Modifier.height(20.dp))
+                Text(
+                    text = stringResource(R.string.overview),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
                 )
-                HomeStat(
-                    label = stringResource(R.string.stat_completed),
-                    value = completedCount.toString(),
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                HomeStat(
-                    label = stringResource(R.string.stat_trophies),
-                    value = "$trophyCount / $trophyMax",
-                    modifier = Modifier.weight(1f),
-                )
-                HomeStat(
-                    label = stringResource(R.string.stat_favourites),
-                    value = favouriteCount.toString(),
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            HomeStat(
-                label = stringResource(R.string.stat_total_hours),
-                value = totalHoursPlayed.toString(),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Spacer(Modifier.height(16.dp))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                ),
-            ) {
+                Spacer(Modifier.height(10.dp))
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.pick_next_game),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = if (hasAccelerometer) {
-                                stringResource(R.string.shake_or_tap_pick)
-                            } else {
-                                stringResource(R.string.choose_random_game)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Button(onClick = onPickGame) {
-                        Text(stringResource(R.string.pick))
+                    HomeStat(
+                        label = stringResource(R.string.stat_games),
+                        value = games.size.toString(),
+                        modifier = Modifier.weight(1f),
+                    )
+                    HomeStat(
+                        label = stringResource(R.string.stat_completed),
+                        value = completedCount.toString(),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    HomeStat(
+                        label = stringResource(R.string.stat_trophies),
+                        value = "$trophyCount / $trophyMax",
+                        modifier = Modifier.weight(1f),
+                    )
+                    HomeStat(
+                        label = stringResource(R.string.stat_favourites),
+                        value = favouriteCount.toString(),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                HomeStat(
+                    label = stringResource(R.string.stat_total_hours),
+                    value = totalHoursPlayed.toString(),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                Spacer(Modifier.height(16.dp))
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    ),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.pick_next_game),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = if (hasAccelerometer) {
+                                    stringResource(R.string.shake_or_tap_pick)
+                                } else {
+                                    stringResource(R.string.choose_random_game)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Button(onClick = onPickGame) {
+                            Text(stringResource(R.string.pick))
+                        }
                     }
                 }
-            }
 
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.all_games),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = stringResource(R.string.all_games),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
         }
 
         if (games.isEmpty()) {
-            EmptyGamesMessage(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-            )
+            item(key = "empty_games") {
+                EmptyGamesMessage(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                )
+            }
         } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(games, key = Game::id) { game ->
-                    GameCard(game = game)
-                }
+            items(games, key = Game::id) { game ->
+                GameCard(
+                    game = game,
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                )
             }
         }
     }
@@ -311,9 +312,12 @@ private fun EmptyGamesMessage(
 }
 
 @Composable
-private fun GameCard(game: Game) {
+private fun GameCard(
+    game: Game,
+    modifier: Modifier = Modifier,
+) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
